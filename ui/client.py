@@ -1,11 +1,12 @@
 """Client HTTP pour l'API — utilisé par l'interface Streamlit."""
 from __future__ import annotations
 
+import os
 from typing import Any
 
 import httpx
 
-API_URL = "http://127.0.0.1:8000"
+API_URL = os.environ.get("API_URL", "http://127.0.0.1:8000")
 TIMEOUT = 10.0
 
 

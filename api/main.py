@@ -14,6 +14,8 @@ Endpoints :
 """
 from __future__ import annotations
 
+import logging
+import os
 from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
@@ -28,16 +30,21 @@ from api.schemas import (
 )
 from app import __version__
 
-MODELS = Path(__file__).resolve().parents[1] / "models"
+logger = logging.getLogger("uvicorn.error")
+
+_MODEL_DIR_DEFAULT = Path(__file__).resolve().parents[1] / "models"
+MODEL_PATH = Path(os.getenv("MODEL_PATH", str(_MODEL_DIR_DEFAULT / "metrics.json")))
+MODELS = MODEL_PATH.parent
 
 
 def _orchestrateur():
     """Retourne l'orchestrateur initialisé (erreur claire si les modèles manquent)."""
-    if not (MODELS / "metrics.json").exists():
+    if not MODEL_PATH.exists():
         raise HTTPException(
             status_code=503,
             detail="Modèles ML absents. Lancez : python scripts/generate_data.py && python scripts/train_models.py"
         )
+    logger.info("Chargement des modèles depuis %s", MODELS)
     from app.orchestrator import Orchestrateur
     orch = Orchestrateur.instance()
     if not orch._demarre:
